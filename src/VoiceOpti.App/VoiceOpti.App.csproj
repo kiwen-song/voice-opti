@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VoiceOpti</AssemblyName>
+    <RootNamespace>VoiceOpti.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VoiceOpti.Audio\VoiceOpti.Audio.csproj" />
+    <ProjectReference Include="..\VoiceOpti.Core\VoiceOpti.Core.csproj" />
+    <ProjectReference Include="..\VoiceOpti.Infrastructure\VoiceOpti.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,116 @@
+<Window x:Class="VoiceOpti.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Voice Opti 扬声器校准" Height="760" Width="1120"
+        MinHeight="650" MinWidth="940" Background="#0D1016" Foreground="#F5F7FB"
+        WindowStartupLocation="CenterScreen">
+  <Grid Margin="24">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="230" />
+      <ColumnDefinition Width="22" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <Border Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="18">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Text="VOICE OPTI" FontSize="22" FontWeight="SemiBold" />
+          <TextBlock Text="扬声器频响校准" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,24" />
+          <ListBox x:Name="StepsList" Background="Transparent" BorderThickness="0"
+                   Foreground="White" IsHitTestVisible="False" SelectedIndex="0">
+            <ListBoxItem Content="1  系统检查" Padding="8" />
+            <ListBoxItem Content="2  内置麦测量" Padding="8" />
+            <ListBoxItem Content="3  耳机麦多点测量" Padding="8" />
+            <ListBoxItem Content="4  曲线计算" Padding="8" />
+            <ListBoxItem Content="5  应用与验证" Padding="8" />
+          </ListBox>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+          <TextBlock Text="处理链" Foreground="{StaticResource MutedBrush}" />
+          <TextBlock Text="Senary → Equalizer APO" Margin="0,4,0,0" />
+          <TextBlock Text="Dolby 空间音效：关闭" Foreground="#72D6A0" FontSize="12" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="2">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <StackPanel Margin="0,4,0,18">
+        <TextBlock x:Name="PageTitle" Text="系统检查" FontSize="30" FontWeight="SemiBold" />
+        <TextBlock x:Name="PageSubtitle" Text="确认音频端点、Equalizer APO 和测量环境。"
+                   Foreground="{StaticResource MutedBrush}" FontSize="15" Margin="0,6,0,0" />
+      </StackPanel>
+
+      <Border Grid.Row="1" Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="22">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="当前状态" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock x:Name="StatusText" Text="尚未开始检查" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
+            </StackPanel>
+            <ProgressBar x:Name="Progress" Grid.Column="1" Width="220" Height="8" Minimum="0" Maximum="100"
+                         Value="0" Margin="20,6,0,0" />
+          </Grid>
+
+          <Grid Grid.Row="1" Margin="0,20,0,16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="3*" />
+              <ColumnDefinition Width="18" />
+              <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="#0F131B" CornerRadius="10" Padding="12">
+              <Canvas x:Name="ResponseCanvas" MinHeight="350" ClipToBounds="True" />
+            </Border>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <TextBlock Text="设备与参数" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock x:Name="DetailsText" Text="点击“开始检查”读取本机音频配置。"
+                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,18" />
+                <DataGrid x:Name="FiltersGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                          Background="#0F131B" Foreground="White" BorderThickness="0"
+                          HeadersVisibility="Column" Visibility="Collapsed">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="34" />
+                    <DataGridTextColumn Header="频率" Binding="{Binding FrequencyText}" Width="*" />
+                    <DataGridTextColumn Header="增益" Binding="{Binding GainText}" Width="70" />
+                    <DataGridTextColumn Header="Q" Binding="{Binding QText}" Width="55" />
+                    <DataGridTextColumn Header="可信度" Binding="{Binding ConfidenceText}" Width="75" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+
+          <TextBlock Grid.Row="2" x:Name="HintText"
+                     Text="测量时请保持环境安静，避免触碰笔记本或麦克风。"
+                     Foreground="#F0C674" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+
+      <DockPanel Grid.Row="2" Margin="0,18,0,0">
+        <Button x:Name="RollbackButton" Content="恢复原配置" DockPanel.Dock="Left"
+                IsEnabled="False" Click="RollbackButton_Click" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="SecondaryButton" Content="旁路对比" IsEnabled="False" Click="SecondaryButton_Click" />
+          <Button x:Name="PrimaryButton" Content="开始检查" Background="{StaticResource AccentBrush}"
+                  Foreground="White" BorderThickness="0" Click="PrimaryButton_Click" />
+        </StackPanel>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</Window>

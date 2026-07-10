@@ -1,0 +1,29 @@
+[project]
+name = "voice-opti-cli"
+version = "0.1.0"
+description = "Repeatable dual-microphone laptop speaker calibration for Equalizer APO"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "sounddevice>=0.5",
+]
+
+[project.scripts]
+voice-opti = "voice_opti.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["python/voice_opti"]
+
+[tool.pytest.ini_options]
+testpaths = ["python_tests"]
+
