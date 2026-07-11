@@ -1,9 +1,3 @@
-bin/
-obj/
-.vs/
-*.user
-*.suo
-TestResults/
 artifacts/
 /.venv/
 /.pytest_cache/

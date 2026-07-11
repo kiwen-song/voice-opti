@@ -1,18 +1,18 @@
 # Voice Opti
 
-Windows 笔记本内置扬声器的双麦克风频响校准工具。推荐流程是纯 Python 命令行：隔离并关闭当前 Equalizer APO 配置，先以 0/-12/0 dB 三次短扫频确认 APO 确实重新加载旁路，再做长扫频基线测量。生成保守的参数均衡后以相同麦克风位置重新扫频；只有实测改善通过门槛时才保留新配置，否则自动恢复原配置。
+Windows 笔记本内置扬声器的内置麦克风频响校准工具。程序隔离当前 Equalizer APO 配置并声学验证 APO 生效，然后只用笔记本内置麦克风长时、重复测量左右扬声器，按重复稳定性生成保守的分声道参数均衡。应用后会复测并在失败时自动恢复原配置，还可使用手机连续录制的无损 WAV 做第三方差分复核。
 
 ## 目标曲线
 
-笔记本扬声器不适合追求 20 Hz–20 kHz 的绝对平直。默认保留实测的 250 Hz 以下低频滚降，在 250–400 Hz 平滑过渡到中频平直目标；2 kHz 以上按每倍频程约 -1 dB 缓降，最多 -3 dB。实际修正仅限 150 Hz–8 kHz，250 Hz 以下禁止提升。这样会修正可重复的中频峰谷和刺耳高频，但不会用大幅低频增益逼迫小尺寸扬声器产生失真。
+笔记本扬声器不适合追求 20 Hz–20 kHz 的绝对平直。默认保留经过平滑的 250 Hz 以下低频滚降，在 250–400 Hz 过渡到中频平直目标；2 kHz 以上按每倍频程约 -0.75 dB 缓降，最多 -3 dB。实际修正仅限 150 Hz–8 kHz，250 Hz 以下禁止提升。宽带音色使用 shelf，稳定共振使用 peaking EQ，并按左右声道全部滤波器叠加峰值预留 1 dB 数字余量。
 
-两个未校准麦克风仍不能给出实验室级绝对频响。程序只修正两支麦克风都确认、方向相同且差异不超过 4 dB 的偏差；如有麦克风校准文件，可通过 CSV 提供 `frequency_hz,gain_db` 两列进一步提高可信度。
+笔记本内置麦克风靠近机身，不能代表耳朵位置的实验室级绝对频响。程序只修正长扫频和多次重复中稳定出现的偏差；如有麦克风校准文件，可通过 CSV 提供 `frequency_hz,gain_db` 两列进一步提高可信度。
 
 ## 准备
 
 - Windows 11、Equalizer APO 1.4.2，且只绑定到笔记本扬声器。
 - 关闭扬声器空间音效；关闭麦克风增强、降噪、波束成形和自动增益。
-- 测量期间固定 Windows 音量，环境保持安静，笔记本和麦克风位置不可改变。
+- 测量期间固定 Windows 音量，环境保持安静，笔记本位置和屏幕角度不可改变。
 
 ```powershell
 uv venv
@@ -20,17 +20,25 @@ uv sync --dev
 uv run voice-opti devices
 ```
 
-从 `devices` 输出中选择 Windows WASAPI 的扬声器、内置麦克风和耳机麦克风编号，然后运行：
+从 `devices` 输出中选择 Windows WASAPI 的扬声器和内置麦克风编号，然后运行：
 
 ```powershell
-uv run voice-opti calibrate --output 12 --built-in-mic 14 --headset-mic 15 --apo-config D:\EqualizerAPO\config
+uv run voice-opti calibrate --output 12 --built-in-mic 14 --apo-config D:\EqualizerAPO\config
 ```
 
-默认每个基线和复测位置都做 2 次 15 秒扫频，耳机麦依次测中央、左 15 cm、右 15 cm。低中高频的允许波动由同次基线重复性动态计算，而不是使用固定阈值。原始录音、目标曲线、应用前后频响、三频误差、滤波器和 APO 备份保存在 `Documents\VoiceOpti\PythonReports`。
+默认每个声道使用 20 秒 ESS，基线重复 3 次，应用后重复 2 次；完整主测量约需 3–4 分钟。首尾同步标记会估计独立设备的采样时钟漂移，原始录音、目标曲线、分声道频响、滤波器和 APO 备份保存在 `Documents\VoiceOpti\PythonReports`。
 
 单次扫频若因瞬时噪声低于 20 dB SNR，会被保存为 rejected 记录并自动重试；每个位置最多额外重试两次，不会把不合格数据混入结果。
 
-只有包含声学 APO 生效验证、且内置麦和耳机麦分别复测通过的报告，才可直接重新应用：
+可选手机复核要求手机固定在中央听音位置，从校准开始持续录音到程序提示结束，并导出 44.1 kHz 或 48 kHz 的整数 PCM WAV：
+
+```powershell
+uv run voice-opti calibrate --output 12 --built-in-mic 14 --phone-validation
+```
+
+程序使用四段独立短扫频比较应用前后变化与预测滤波器响应；手机麦只负责否决异常退化，不参与绝对目标曲线计算。
+
+只有包含声学 APO 生效验证、且内置麦复测通过的报告，才可直接重新应用：
 
 ```powershell
 uv run voice-opti apply-report <报告目录>\report.json --apo-config D:\EqualizerAPO\config
@@ -40,7 +48,7 @@ uv run voice-opti apply-report <报告目录>\report.json --apo-config D:\Equali
 
 ```powershell
 uv run voice-opti calibrate --help
-uv run voice-opti calibrate --output 12 --built-in-mic 14 --headset-mic 15 --sweep-seconds 20 --repeats 3 --verify-repeats 2
+uv run voice-opti calibrate --output 12 --built-in-mic 14 --sweep-seconds 30 --repeats 4 --verify-repeats 3
 ```
 
 ## 自动化测试
@@ -48,5 +56,3 @@ uv run voice-opti calibrate --output 12 --built-in-mic 14 --headset-mic 15 --swe
 ```powershell
 uv run pytest -q
 ```
-
-旧的 .NET/WPF 实现仍保留在 `src`，但新校准流程不依赖 GUI。
